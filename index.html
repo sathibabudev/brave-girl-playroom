@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brave Girl's Ice Cream & Butterfly Playroom</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👑</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-6px) rotate(1deg); }
+    }
+
+    @keyframes scoopDrop {
+      0% { transform: translateY(-45px) scale(0.6); opacity: 0; }
+      65% { transform: translateY(4px) scale(1.08, 0.92); opacity: 1; }
+      100% { transform: translateY(0px) scale(1, 1); opacity: 1; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-8deg) scale(1.08); }
+      75% { transform: rotate(8deg) scale(1.08); }
+    }
+
+    @keyframes wingFlap {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.45); }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 93, 143, 0.55); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(255, 93, 143, 0); }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(0.9); opacity: 1; }
+      100% { transform: translateY(340px) rotate(540deg) scale(1.1); opacity: 0; }
+    }
+
+    @keyframes burstOut {
+      0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; }
+    }
+
+    @keyframes rainbowReveal {
+      0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+      20% { opacity: 1; transform: scale(1) translateY(0); }
+      80% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(1.05) translateY(-10px); }
+    }
+
+    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .anim-scoop { animation: scoopDrop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .anim-pop { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .anim-wiggle { animation: wiggle 0.5s ease-in-out 2; }
+    .anim-pulse-cta { animation: pulseRing 1.6s ease-in-out infinite; }
+    .wing-flap { transform-origin: center; animation: wingFlap 0.34s ease-in-out infinite; }
+
+    .kid-btn {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .kid-btn:active {
+      transform: scale(0.92);
+    }
+
+    .paintable {
+      cursor: pointer;
+      transition: fill 0.18s ease, filter 0.15s ease;
+    }
+    .paintable:hover {
+      filter: brightness(0.96);
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      pointer-events: none;
+      z-index: 100;
+      font-size: 28px;
+      animation: confettiFall 2s ease-in forwards;
+    }
+
+    .sparkle-burst {
+      position: absolute;
+      pointer-events: none;
+      font-size: 22px;
+      animation: burstOut 0.7s ease-out forwards;
+      z-index: 40;
+    }
+
+    .rainbow-arc {
+      animation: rainbowReveal 3.2s ease-in-out forwards;
+    }
+
+    .color-swatch-active {
+      transform: scale(1.18) translateY(-4px);
+      box-shadow: 0 0 0 4px #ffffff, 0 0 0 8px #ff5d8f;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen antialiased m-0 p-0">
+
+  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Top Cheerful Header -->
+    <header class="bg-[var(--card)] border-2 border-[var(--border)] rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-3xl shrink-0" style="background: linear-gradient(135deg, #FF5D8F, #FFB703);">
+          👑
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+            Brave Girl's Playroom
+          </h1>
+          <p id="cheerSubtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)] font-medium">
+            Super Brave & Strong! Pick a game to play!
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Star Counter -->
+        <div id="starPill" class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl font-extrabold text-base sm:text-lg shadow-sm" style="background: linear-gradient(135deg, #FFF3B0, #FFD166); color: #5C3D00;">
+          <span class="text-xl">⭐</span>
+          <span id="starCount" class="tabular-nums">0</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggle" onclick="toggleSound()" class="kid-btn px-3.5 py-2 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] font-bold text-base flex items-center gap-1.5 cursor-pointer" aria-label="Toggle sound">
+          <span id="soundIcon" class="text-xl">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline text-sm">Sound</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Big Picture Game Switcher Tabs -->
+    <nav class="grid grid-cols-3 gap-2.5 sm:gap-3" role="tablist">
+      <button id="tab-icecream" onclick="switchGame('icecream')" class="kid-btn cursor-pointer rounded-3xl py-3 px-2 sm:px-4 border-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 font-extrabold text-sm sm:text-base shadow-sm" role="tab" aria-selected="true">
+        <span class="text-3xl sm:text-4xl">🍦</span>
+        <span>Ice Cream</span>
+      </button>
+
+      <button id="tab-coloring" onclick="switchGame('coloring')" class="kid-btn cursor-pointer rounded-3xl py-3 px-2 sm:px-4 border-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 font-extrabold text-sm sm:text-base shadow-sm" role="tab" aria-selected="false">
+        <span class="text-3xl sm:text-4xl">🎨</span>
+        <span>Coloring</span>
+      </button>
+
+      <button id="tab-butterfly" onclick="switchGame('butterfly')" class="kid-btn cursor-pointer rounded-3xl py-3 px-2 sm:px-4 border-2 flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 font-extrabold text-sm sm:text-base shadow-sm" role="tab" aria-selected="false">
+        <span class="text-3xl sm:text-4xl">🦋</span>
+        <span>Butterflies</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- GAME 1: ICE CREAM SHOP                                    -->
+    <!-- ========================================================= -->
+    <section id="game-icecream" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+
+        <!-- Left/Top: Shop Counter Stage (Customer + Cone) -->
+        <div class="md:col-span-6 rounded-3xl border-2 border-[var(--border)] overflow-hidden shadow-sm flex flex-col" style="background: linear-gradient(180deg, #FFF5F8 0%, #FFFDF5 62%, #FFE5B4 62%, #F8C987 100%); color: #3D2B1F;">
+
+          <!-- Awning Stripes -->
+          <div class="h-6 w-full flex">
+            <div class="flex-1 rounded-b-full" style="background:#FF5D8F;"></div>
+            <div class="flex-1 rounded-b-full" style="background:#FFFFFF;"></div>
+            <div class="flex-1 rounded-b-full" style="background:#4CC9F0;"></div>
+            <div class="flex-1 rounded-b-full" style="background:#FFFFFF;"></div>
+            <div class="flex-1 rounded-b-full" style="background:#FFB703;"></div>
+            <div class="flex-1 rounded-b-full" style="background:#FFFFFF;"></div>
+            <div class="flex-1 rounded-b-full" style="background:#FF5D8F;"></div>
+            <div class="flex-1 rounded-b-full" style="background:#FFFFFF;"></div>
+            <div class="flex-1 rounded-b-full" style="background:#4CC9F0;"></div>
+          </div>
+
+          <!-- Customer Order Bar -->
+          <div class="px-4 pt-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div id="customerEmoji" class="text-5xl sm:text-6xl anim-float cursor-pointer" onclick="tickleCustomer()" title="Tap friend!">🐘</div>
+              <div class="bg-white border-2 border-pink-200 rounded-2xl px-3 py-2 shadow-sm relative">
+                <div id="customerName" class="text-xs font-extrabold uppercase tracking-wide" style="color:#E0487B;">Baby Elephant wants:</div>
+                <div id="customerOrderIcons" class="flex items-center gap-1.5 mt-1"></div>
+              </div>
+            </div>
+            <button onclick="nextCustomer(true)" class="kid-btn cursor-pointer bg-white/90 border-2 border-amber-300 rounded-2xl px-2.5 py-1.5 text-xs font-extrabold shadow-sm" style="color:#9A5B00;" title="New friend">
+              Next ➡️
+            </button>
+          </div>
+
+          <!-- Big Ice Cream Cone Preview -->
+          <div class="relative flex-1 flex flex-col items-center justify-end py-3 min-h-[260px]">
+            <!-- Celebration Banner Overlay -->
+            <div id="serveBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-white border-4 border-pink-400 rounded-3xl px-5 py-2.5 shadow-lg text-center anim-pop">
+              <div id="serveBannerEmoji" class="text-3xl">🎉⭐🎉</div>
+              <div id="serveBannerText" class="text-base sm:text-lg font-extrabold" style="color:#D6336C;">YUMMY!! Super Chef!</div>
+            </div>
+
+            <svg id="iceCreamSvg" viewBox="0 0 240 280" class="w-56 h-64 sm:w-60 sm:h-68 overflow-visible drop-shadow-md">
+              <!-- Soft shadow on counter -->
+              <ellipse cx="120" cy="264" rx="52" ry="10" fill="rgba(120, 68, 20, 0.18)" />
+              <!-- Cone / Cup Group -->
+              <g id="svgConeGroup"></g>
+              <!-- Scoops Group -->
+              <g id="svgScoopsGroup"></g>
+              <!-- Toppings Group -->
+              <g id="svgToppingGroup"></g>
+            </svg>
+
+            <!-- Action Buttons on Counter -->
+            <div class="flex items-center justify-center gap-2.5 px-3 pt-1 w-full">
+              <button onclick="undoScoop()" class="kid-btn cursor-pointer bg-white border-2 border-amber-300 rounded-2xl px-3.5 py-2.5 font-extrabold text-sm sm:text-base shadow-sm flex items-center gap-1" style="color:#7A4900;">
+                <span class="text-xl">↩️</span>
+                <span>Undo</span>
+              </button>
+
+              <button id="serveBtn" onclick="serveIceCream()" class="kid-btn cursor-pointer rounded-2xl px-5 py-2.5 font-extrabold text-base sm:text-lg text-white shadow-md flex items-center gap-2" style="background: linear-gradient(135deg, #FF4D8D, #FF758F);">
+                <span class="text-2xl">🛎️</span>
+                <span>Give!</span>
+              </button>
+
+              <button onclick="clearIceCream()" class="kid-btn cursor-pointer bg-white border-2 border-rose-200 rounded-2xl px-3.5 py-2.5 font-extrabold text-sm sm:text-base shadow-sm flex items-center gap-1" style="color:#C92A2A;">
+                <span class="text-xl">🧹</span>
+                <span>New</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right/Bottom: Big Tactile Flavor, Cone & Topping Buttons -->
+        <div class="md:col-span-6 space-y-3.5">
+
+          <!-- Flavors Card -->
+          <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-3xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                <span class="text-2xl">🍨</span> Tap a Flavor!
+              </h2>
+              <span id="scoopMeter" class="text-xs font-extrabold px-2.5 py-1 rounded-full" style="background: #FFE3EC; color: #C2255C;">0 / 4 scoops</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5" id="flavorGrid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Cones & Toppings Card -->
+          <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-3xl p-4 shadow-sm space-y-3">
+            <div>
+              <h3 class="text-sm font-extrabold mb-2 flex items-center gap-1.5">
+                <span class="text-xl">🧇</span> Pick Cone or Cup
+              </h3>
+              <div class="grid grid-cols-3 gap-2" id="coneGrid">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="border-t border-[var(--border)] pt-3">
+              <h3 class="text-sm font-extrabold mb-2 flex items-center gap-1.5">
+                <span class="text-xl">✨</span> Add Yummy Toppings!
+              </h3>
+              <div class="grid grid-cols-4 gap-2" id="toppingGrid">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- GAME 2: FISH, BUTTERFLY & ICE CREAM COLORING              -->
+    <!-- ========================================================= -->
+    <section id="game-coloring" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-3xl p-4 shadow-sm space-y-4">
+
+        <!-- Picture Selector Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="pic-house" onclick="selectDrawing('house')" class="kid-btn cursor-pointer rounded-2xl px-3.5 py-2 border-2 font-extrabold text-sm sm:text-base flex items-center gap-1.5">
+              <span class="text-2xl">🏠</span> House &amp; Clouds
+            </button>
+            <button id="pic-butterfly" onclick="selectDrawing('butterfly')" class="kid-btn cursor-pointer rounded-2xl px-3.5 py-2 border-2 font-extrabold text-sm sm:text-base flex items-center gap-1.5">
+              <span class="text-2xl">🦋</span> Butterfly
+            </button>
+            <button id="pic-fish" onclick="selectDrawing('fish')" class="kid-btn cursor-pointer rounded-2xl px-3.5 py-2 border-2 font-extrabold text-sm sm:text-base flex items-center gap-1.5">
+              <span class="text-2xl">🐠</span> Fish
+            </button>
+            <button id="pic-sundae" onclick="selectDrawing('sundae')" class="kid-btn cursor-pointer rounded-2xl px-3.5 py-2 border-2 font-extrabold text-sm sm:text-base flex items-center gap-1.5">
+              <span class="text-2xl">🍦</span> Ice Cream
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="magicFillDrawing()" class="kid-btn cursor-pointer rounded-2xl px-3.5 py-2 font-extrabold text-sm text-white shadow-sm flex items-center gap-1" style="background: linear-gradient(135deg, #9D4EDD, #FF5D8F);">
+              <span class="text-lg">✨</span> Magic!
+            </button>
+            <button onclick="clearDrawing()" class="kid-btn cursor-pointer rounded-2xl px-3.5 py-2 border-2 border-[var(--border)] bg-[var(--card)] font-extrabold text-sm flex items-center gap-1">
+              <span class="text-lg">🧼</span> Clean
+            </button>
+            <button onclick="celebrateDrawing()" class="kid-btn cursor-pointer rounded-2xl px-3.5 py-2 font-extrabold text-sm text-white shadow-sm flex items-center gap-1" style="background: linear-gradient(135deg, #2EC4B6, #52B788);">
+              <span class="text-lg">🎉</span> Done!
+            </button>
+          </div>
+        </div>
+
+        <!-- Coloring Canvas Board (always bright white paper so colors pop!) -->
+        <div class="relative rounded-3xl border-4 border-pink-200 overflow-hidden flex items-center justify-center p-2 sm:p-4" style="background: radial-gradient(circle at top, #FFFFFF 0%, #FFFDF8 100%); min-height: 320px;" id="coloringBoard">
+          <div id="drawingSparkles" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+          <div id="drawingContainer" class="w-full max-w-md flex items-center justify-center"></div>
+        </div>
+
+        <!-- Big Paint Palette -->
+        <div>
+          <p class="text-xs sm:text-sm font-bold text-[var(--muted-foreground)] mb-2.5 text-center">
+            👆 Tap a color, then tap anywhere on the picture!
+          </p>
+          <div id="colorPalette" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 py-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- GAME 3: BUTTERFLY GARDEN                                  -->
+    <!-- ========================================================= -->
+    <section id="game-butterfly" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-3xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🦋</span>
+            <h2 class="text-base sm:text-lg font-extrabold">Tap the Happy Butterflies!</h2>
+          </div>
+
+          <!-- 5-Butterfly Rainbow Meter -->
+          <div class="flex items-center gap-2 bg-amber-50 border-2 border-amber-200 rounded-2xl px-3 py-1.5" style="color:#7A4900;">
+            <span class="text-lg">🌈</span>
+            <div id="rainbowDots" class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-amber-200 inline-block"></span>
+              <span class="w-4 h-4 rounded-full bg-amber-200 inline-block"></span>
+              <span class="w-4 h-4 rounded-full bg-amber-200 inline-block"></span>
+              <span class="w-4 h-4 rounded-full bg-amber-200 inline-block"></span>
+              <span class="w-4 h-4 rounded-full bg-amber-200 inline-block"></span>
+            </div>
+            <span id="caughtCount" class="text-sm font-extrabold ml-1 tabular-nums">0</span>
+          </div>
+        </div>
+
+        <!-- Sunny Garden Stage -->
+        <div id="gardenStage" class="relative w-full rounded-3xl overflow-hidden border-4 border-sky-200 shadow-inner" style="height: 390px; background: linear-gradient(180deg, #74D3FF 0%, #BAE6FD 58%, #86EFAC 58%, #4ADE80 100%);">
+
+          <!-- Rainbow Overlay (appears every 5 butterflies!) -->
+          <svg id="gardenRainbow" viewBox="0 0 400 200" class="hidden absolute top-2 left-1/2 -translate-x-1/2 w-80 sm:w-96 pointer-events-none z-10">
+            <path d="M 30 190 A 170 170 0 0 1 370 190" fill="none" stroke="#FF4D6D" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+            <path d="M 46 190 A 154 154 0 0 1 354 190" fill="none" stroke="#FF9F1C" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+            <path d="M 62 190 A 138 138 0 0 1 338 190" fill="none" stroke="#FFD60A" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+            <path d="M 78 190 A 122 122 0 0 1 322 190" fill="none" stroke="#52B788" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+            <path d="M 94 190 A 106 106 0 0 1 306 190" fill="none" stroke="#4CC9F0" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+            <path d="M 110 190 A 90 90 0 0 1 290 190" fill="none" stroke="#9D4EDD" stroke-width="14" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+
+          <!-- Smiling Sun (tappable!) -->
+          <button onclick="tapSun(this)" class="kid-btn cursor-pointer absolute top-4 right-5 text-6xl z-10 bg-transparent border-0 p-0" aria-label="Smiling sun">
+            ☀️
+          </button>
+
+          <!-- Fluffy Clouds -->
+          <div class="absolute top-7 left-6 text-5xl opacity-90 pointer-events-none">☁️</div>
+          <div class="absolute top-14 left-1/3 text-4xl opacity-80 pointer-events-none">☁️</div>
+
+          <!-- Garden Flowers along the bottom (tappable!) -->
+          <div class="absolute bottom-3 left-0 right-0 flex items-end justify-around px-4 z-10">
+            <button onclick="tapFlower(this)" class="kid-btn cursor-pointer bg-transparent border-0 text-4xl sm:text-5xl">🌷</button>
+            <button onclick="tapFlower(this)" class="kid-btn cursor-pointer bg-transparent border-0 text-4xl sm:text-5xl">🌼</button>
+            <button onclick="tapFlower(this)" class="kid-btn cursor-pointer bg-transparent border-0 text-4xl sm:text-5xl">🌺</button>
+            <button onclick="tapFlower(this)" class="kid-btn cursor-pointer bg-transparent border-0 text-4xl sm:text-5xl">🌻</button>
+            <button onclick="tapFlower(this)" class="kid-btn cursor-pointer bg-transparent border-0 text-4xl sm:text-5xl">🌸</button>
+          </div>
+
+          <!-- Butterflies Container -->
+          <div id="butterflyLayer" class="absolute inset-0 z-20"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Brave Girl Badges Footer -->
+    <footer class="bg-[var(--card)] border-2 border-[var(--border)] rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <span class="font-extrabold flex items-center gap-1.5">
+        <span class="text-lg">🌟</span> Brave Girl Badges:
+      </span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="badge-brave" class="px-3 py-1 rounded-full font-bold" style="background:#FFF3B0; color:#6E4700;">👑 Brave 4-Year-Old</span>
+        <span id="badge-chef" class="px-3 py-1 rounded-full font-bold opacity-45" style="background:#FFE3EC; color:#A61E4D;">🍦 Ice Cream Chef</span>
+        <span id="badge-artist" class="px-3 py-1 rounded-full font-bold opacity-45" style="background:#E5DBFF; color:#5F3DC4;">🎨 Rainbow Artist</span>
+        <span id="badge-butterfly" class="px-3 py-1 rounded-full font-bold opacity-45" style="background:#D3F9D8; color:#2B8A3E;">🦋 Butterfly Friend</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================
+    // STANDALONE BROWSER THEME FALLBACK (e.g. Google Chrome)
+    // =========================================================
+    (function applyStandaloneThemeIfNeeded() {
+      const root = document.documentElement;
+      const styles = getComputedStyle(root);
+      if (!styles.getPropertyValue('--background').trim()) {
+        root.style.setProperty('--background', '#FFF5F9');
+        root.style.setProperty('--card', '#FFFFFF');
+        root.style.setProperty('--foreground', '#2D2235');
+        root.style.setProperty('--muted-foreground', '#6D5A78');
+        root.style.setProperty('--border', '#F5CFE0');
+        document.body.style.fontFamily = '"Nunito", "Comic Sans MS", "Chalkboard SE", system-ui, -apple-system, sans-serif';
+      }
+    })();
+
+    // =========================================================
+    // GLOBAL STATE & AUDIO ENGINE (Web Audio API + Cheer Voice)
+    // =========================================================
+    let stars = 0;
+    let soundOn = true;
+    let audioCtx = null;
+    let activeGame = 'icecream';
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundIcon').textContent = soundOn ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundOn ? 'Sound' : 'Muted';
+      if (soundOn) playChime(4);
+    }
+
+    const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+
+    function playChime(index = 0) {
+      if (!soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(PENTATONIC[index % PENTATONIC.length], now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    }
+
+    function playPop(pitch = 420) {
+      if (!soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 1.8, now + 0.09);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    }
+
+    function playFanfare() {
+      if (!soundOn) return;
+      [0, 2, 3, 5].forEach((n, idx) => {
+        setTimeout(() => playChime(n), idx * 95);
+      });
+    }
+
+    function speakCheer(text) {
+      if (!soundOn) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.pitch = 1.25;
+          utter.rate = 0.98;
+          utter.volume = 0.9;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) { /* safe fallback */ }
+    }
+
+    function addStars(n, badgeId) {
+      stars += n;
+      const el = document.getElementById('starCount');
+      el.textContent = stars;
+      const pill = document.getElementById('starPill');
+      pill.classList.remove('anim-wiggle');
+      void pill.offsetWidth;
+      pill.classList.add('anim-wiggle');
+      if (badgeId) {
+        const badge = document.getElementById(badgeId);
+        if (badge) {
+          badge.classList.remove('opacity-45');
+          badge.classList.add('anim-pop');
+        }
+      }
+    }
+
+    function launchConfetti(emojis = ['🎉', '⭐', '🦋', '🍦', '🌈', '💖']) {
+      for (let i = 0; i < 18; i++) {
+        const span = document.createElement('span');
+        span.className = 'confetti-piece';
+        span.textContent = emojis[i % emojis.length];
+        span.style.left = (5 + Math.random() * 90) + 'vw';
+        span.style.animationDelay = (Math.random() * 0.45) + 's';
+        span.style.animationDuration = (1.5 + Math.random() * 0.9) + 's';
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 2600);
+      }
+    }
+
+    function spawnBurst(container, x, y, symbols = ['✨', '⭐', '💖']) {
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement('span');
+        el.className = 'sparkle-burst';
+        el.textContent = symbols[i % symbols.length];
+        const angle = (Math.PI * 2 * i) / 6;
+        const dist = 32 + Math.random() * 22;
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 750);
+      }
+    }
+
+    // =========================================================
+    // TAB NAVIGATION
+    // =========================================================
+    const TAB_STYLES = {
+      icecream: { bg: 'linear-gradient(135deg, #FF5D8F, #FF85A1)', border: '#FF4D8D', color: '#FFFFFF' },
+      coloring: { bg: 'linear-gradient(135deg, #9D4EDD, #C77DFF)', border: '#7B2CBF', color: '#FFFFFF' },
+      butterfly: { bg: 'linear-gradient(135deg, #2EC4B6, #4CC9F0)', border: '#0096C7', color: '#FFFFFF' }
+    };
+
+    function switchGame(name) {
+      activeGame = name;
+      playPop(500);
+      ['icecream', 'coloring', 'butterfly'].forEach(g => {
+        const sec = document.getElementById('game-' + g);
+        const tab = document.getElementById('tab-' + g);
+        const isActive = g === name;
+        sec.classList.toggle('hidden', !isActive);
+        tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive) {
+          tab.style.background = TAB_STYLES[g].bg;
+          tab.style.borderColor = TAB_STYLES[g].border;
+          tab.style.color = TAB_STYLES[g].color;
+        } else {
+          tab.style.background = 'var(--card)';
+          tab.style.borderColor = 'var(--border)';
+          tab.style.color = 'var(--foreground)';
+        }
+      });
+
+      if (name === 'butterfly') {
+        ensureButterfliesRunning();
+      }
+    }
+
+    // =========================================================
+    // GAME 1: ICE CREAM SHOP
+    // =========================================================
+    const FLAVORS = [
+      { id: 'mango', name: 'Mango', emoji: '🥭', color: '#FFB703', highlight: '#FFE066', rim: '#E09F00' },
+      { id: 'strawberry', name: 'Berry', emoji: '🍓', color: '#FF5D8F', highlight: '#FFA6C1', rim: '#D6336C' },
+      { id: 'chocolate', name: 'Choco', emoji: '🍫', color: '#7F4F24', highlight: '#A67244', rim: '#582F0E' },
+      { id: 'vanilla', name: 'Vanilla', emoji: '🍦', color: '#FFF6DC', highlight: '#FFFFFF', rim: '#E6D5A9' },
+      { id: 'blueberry', name: 'Blue', emoji: '🫐', color: '#4EA8DE', highlight: '#90E0EF', rim: '#2A7BB0' },
+      { id: 'pista', name: 'Pista', emoji: '🌿', color: '#70E088', highlight: '#B7F4C2', rim: '#3BB25E' }
+    ];
+
+    const CONES = [
+      { id: 'waffle', name: 'Cone', emoji: '🧇' },
+      { id: 'rainbow', name: 'Rainbow', emoji: '🌈' },
+      { id: 'cup', name: 'Cup', emoji: '🥣' }
+    ];
+
+    const TOPPINGS = [
+      { id: 'sprinkles', name: 'Sprinkles', emoji: '✨' },
+      { id: 'cherry', name: 'Cherry', emoji: '🍒' },
+      { id: 'star', name: 'Star', emoji: '⭐' },
+      { id: 'chocochips', name: 'Chips', emoji: '🍪' }
+    ];
+
+    const CUSTOMERS = [
+      { name: 'Baby Elephant', emoji: '🐘' },
+      { name: 'Happy Peacock', emoji: '🦚' },
+      { name: 'Sweet Kitty', emoji: '🐱' },
+      { name: 'Fluffy Bunny', emoji: '🐰' },
+      { name: 'Cute Panda', emoji: '🐼' },
+      { name: 'Playful Puppy', emoji: '🐶' },
+      { name: 'Silly Monkey', emoji: '🐵' }
+    ];
+
+    let currentCone = 'waffle';
+    let currentScoops = [];
+    let currentTopping = null;
+    let customerIdx = 0;
+    let currentOrder = { scoops: ['mango', 'strawberry'], topping: 'cherry' };
+    let isServing = false;
+
+    function buildIceCreamControls() {
+      const fGrid = document.getElementById('flavorGrid');
+      fGrid.innerHTML = FLAVORS.map(f => `
+        <button onclick="addScoop('${f.id}')" class="kid-btn cursor-pointer rounded-2xl p-2.5 border-2 border-[var(--border)] flex flex-col items-center gap-1 shadow-sm" style="background: ${f.color}22;">
+          <div class="w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-inner border-2" style="background: ${f.color}; border-color: ${f.rim};">
+            ${f.emoji}
+          </div>
+          <span class="text-xs sm:text-sm font-extrabold">${f.name}</span>
+        </button>
+      `).join('');
+
+      const cGrid = document.getElementById('coneGrid');
+      cGrid.innerHTML = CONES.map(c => `
+        <button id="cone-btn-${c.id}" onclick="selectCone('${c.id}')" class="kid-btn cursor-pointer rounded-2xl py-2 px-2 border-2 flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-sm">
+          <span class="text-xl">${c.emoji}</span>
+          <span>${c.name}</span>
+        </button>
+      `).join('');
+
+      const tGrid = document.getElementById('toppingGrid');
+      tGrid.innerHTML = TOPPINGS.map(t => `
+        <button id="top-btn-${t.id}" onclick="selectTopping('${t.id}')" class="kid-btn cursor-pointer rounded-2xl py-2 px-1 border-2 flex flex-col items-center justify-center gap-0.5 font-extrabold text-xs">
+          <span class="text-xl">${t.emoji}</span>
+          <span>${t.name}</span>
+        </button>
+      `).join('');
+
+      updateConeButtons();
+      updateToppingButtons();
+    }
+
+    function updateConeButtons() {
+      CONES.forEach(c => {
+        const btn = document.getElementById('cone-btn-' + c.id);
+        if (!btn) return;
+        const active = c.id === currentCone;
+        btn.style.borderColor = active ? '#FF5D8F' : 'var(--border)';
+        btn.style.background = active ? '#FFE3EC' : 'transparent';
+        btn.style.color = active ? '#A61E4D' : 'var(--foreground)';
+      });
+    }
+
+    function updateToppingButtons() {
+      TOPPINGS.forEach(t => {
+        const btn = document.getElementById('top-btn-' + t.id);
+        if (!btn) return;
+        const active = t.id === currentTopping;
+        btn.style.borderColor = active ? '#9D4EDD' : 'var(--border)';
+        btn.style.background = active ? '#F3E8FF' : 'transparent';
+        btn.style.color = active ? '#5F3DC4' : 'var(--foreground)';
+      });
+    }
+
+    function selectCone(id) {
+      currentCone = id;
+      playPop(380);
+      updateConeButtons();
+      renderIceCream();
+    }
+
+    function selectTopping(id) {
+      if (currentScoops.length === 0) {
+        addScoop('strawberry');
+      }
+      currentTopping = currentTopping === id ? null : id;
+      playChime(4);
+      updateToppingButtons();
+      renderIceCream();
+    }
+
+    function addScoop(flavorId) {
+      if (isServing) return;
+      if (currentScoops.length >= 4) {
+        playPop(260);
+        speakCheer('So tall! Tap Give!');
+        return;
+      }
+      currentScoops.push(flavorId);
+      const f = FLAVORS.find(x => x.id === flavorId);
+      playPop(380 + currentScoops.length * 70);
+      if (f) speakCheer(f.name);
+      renderIceCream(true);
+    }
+
+    function undoScoop() {
+      if (isServing) return;
+      if (currentScoops.length > 0) {
+        currentScoops.pop();
+        if (currentScoops.length === 0) currentTopping = null;
+        playPop(280);
+        updateToppingButtons();
+        renderIceCream();
+      }
+    }
+
+    function clearIceCream() {
+      if (isServing) return;
+      currentScoops = [];
+      currentTopping = null;
+      playPop(240);
+      updateToppingButtons();
+      renderIceCream();
+    }
+
+    function renderIceCream(animateTop = false) {
+      const coneG = document.getElementById('svgConeGroup');
+      const scoopsG = document.getElementById('svgScoopsGroup');
+      const topG = document.getElementById('svgToppingGroup');
+
+      // Render Cone or Cup
+      if (currentCone === 'waffle') {
+        coneG.innerHTML = `
+          <polygon points="78,176 162,176 120,266" fill="#E6A15C" stroke="#B56E2C" stroke-width="4" stroke-linejoin="round"/>
+          <line x1="88" y1="192" x2="146" y2="212" stroke="#C57D38" stroke-width="3" opacity="0.65"/>
+          <line x1="96" y1="214" x2="138" y2="228" stroke="#C57D38" stroke-width="3" opacity="0.65"/>
+          <line x1="152" y1="192" x2="94" y2="212" stroke="#C57D38" stroke-width="3" opacity="0.65"/>
+          <line x1="144" y1="214" x2="102" y2="228" stroke="#C57D38" stroke-width="3" opacity="0.65"/>
+          <rect x="74" y="168" width="92" height="14" rx="7" fill="#F0B675" stroke="#B56E2C" stroke-width="3.5"/>
+        `;
+      } else if (currentCone === 'rainbow') {
+        coneG.innerHTML = `
+          <defs>
+            <linearGradient id="rainCone" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF5D8F"/>
+              <stop offset="35%" stop-color="#FFD166"/>
+              <stop offset="70%" stop-color="#4CC9F0"/>
+              <stop offset="100%" stop-color="#9D4EDD"/>
+            </linearGradient>
+          </defs>
+          <polygon points="78,176 162,176 120,266" fill="url(#rainCone)" stroke="#7B2CBF" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="74" y="168" width="92" height="14" rx="7" fill="#FF85A1" stroke="#7B2CBF" stroke-width="3.5"/>
+        `;
+      } else {
+        coneG.innerHTML = `
+          <path d="M 70 176 L 170 176 L 154 256 Q 120 264 86 256 Z" fill="#FF85A1" stroke="#C2255C" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M 75 198 L 165 198 L 162 214 L 78 214 Z" fill="#FFE3EC"/>
+          <path d="M 81 230 L 159 230 L 156 244 L 84 244 Z" fill="#FFD166"/>
+          <rect x="64" y="168" width="112" height="14" rx="7" fill="#FF5D8F" stroke="#C2255C" stroke-width="3.5"/>
+        `;
+      }
+
+      // Render Scoops
+      let scoopsHtml = '';
+      const baseY = 152;
+      const stepY = 38;
+      currentScoops.forEach((fid, idx) => {
+        const f = FLAVORS.find(x => x.id === fid) || FLAVORS[0];
+        const cy = baseY - idx * stepY;
+        const isLast = idx === currentScoops.length - 1;
+        const animClass = (animateTop && isLast) ? 'anim-scoop' : '';
+        const face = isLast ? `
+          <circle cx="107" cy="${cy - 2}" r="4.2" fill="#3D2B1F"/>
+          <circle cx="133" cy="${cy - 2}" r="4.2" fill="#3D2B1F"/>
+          <circle cx="108.5" cy="${cy - 3.5}" r="1.5" fill="#FFFFFF"/>
+          <circle cx="134.5" cy="${cy - 3.5}" r="1.5" fill="#FFFFFF"/>
+          <path d="M 113 ${cy + 6} Q 120 ${cy + 14} 127 ${cy + 6}" fill="none" stroke="#3D2B1F" stroke-width="3.2" stroke-linecap="round"/>
+          <ellipse cx="98" cy="${cy + 4}" rx="5" ry="3" fill="#FF5D8F" opacity="0.45"/>
+          <ellipse cx="142" cy="${cy + 4}" rx="5" ry="3" fill="#FF5D8F" opacity="0.45"/>
+        ` : '';
+
+        scoopsHtml += `
+          <g class="${animClass}">
+            <circle cx="120" cy="${cy}" r="36" fill="${f.color}" stroke="${f.rim}" stroke-width="3.5"/>
+            <circle cx="94" cy="${cy + 20}" r="13" fill="${f.color}" stroke="${f.rim}" stroke-width="3"/>
+            <circle cx="120" cy="${cy + 23}" r="14" fill="${f.color}" stroke="${f.rim}" stroke-width="3"/>
+            <circle cx="146" cy="${cy + 20}" r="13" fill="${f.color}" stroke="${f.rim}" stroke-width="3"/>
+            <circle cx="120" cy="${cy}" r="33" fill="${f.color}"/>
+            <ellipse cx="104" cy="${cy - 15}" rx="10" ry="5" transform="rotate(-28 104 ${cy - 15})" fill="${f.highlight}" opacity="0.8"/>
+            ${face}
+          </g>
+        `;
+      });
+      scoopsG.innerHTML = scoopsHtml;
+
+      // Render Toppings
+      let topHtml = '';
+      if (currentTopping && currentScoops.length > 0) {
+        const topY = baseY - (currentScoops.length - 1) * stepY;
+        if (currentTopping === 'sprinkles') {
+          const dots = [
+            [102, topY - 22, '#FF4D6D', -30],
+            [118, topY - 28, '#FFD60A', 15],
+            [135, topY - 21, '#4CC9F0', 40],
+            [94, topY - 10, '#52B788', 60],
+            [144, topY - 9, '#9D4EDD', -45],
+            [126, topY - 18, '#FF9F1C', 20]
+          ];
+          topHtml = dots.map(([x, y, col, rot]) =>
+            `<rect x="${x}" y="${y}" width="11" height="4.5" rx="2.2" fill="${col}" transform="rotate(${rot} ${x} ${y})"/>`
+          ).join('');
+        } else if (currentTopping === 'cherry') {
+          topHtml = `
+            <g class="anim-pop">
+              <path d="M 120 ${topY - 40} Q 130 ${topY - 62} 144 ${topY - 56}" fill="none" stroke="#2B8A3E" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="120" cy="${topY - 37}" r="13" fill="#E63946" stroke="#9B1B30" stroke-width="3"/>
+              <ellipse cx="115" cy="${topY - 41}" rx="4" ry="2.5" fill="#FFCCD5" opacity="0.85"/>
+            </g>
+          `;
+        } else if (currentTopping === 'star') {
+          const sy = topY - 40;
+          topHtml = `
+            <g class="anim-pop">
+              <polygon points="120,${sy - 16} 125,${sy - 5} 137,${sy - 3} 128,${sy + 5} 131,${sy + 17} 120,${sy + 11} 109,${sy + 17} 112,${sy + 5} 103,${sy - 3} 115,${sy - 5}" fill="#FFD60A" stroke="#E09F00" stroke-width="3" stroke-linejoin="round"/>
+            </g>
+          `;
+        } else if (currentTopping === 'chocochips') {
+          const chips = [[104, topY - 20], [120, topY - 26], [136, topY - 19], [95, topY - 8], [144, topY - 8]];
+          topHtml = chips.map(([x, y]) =>
+            `<circle cx="${x}" cy="${y}" r="5" fill="#4A2511" stroke="#2D1508" stroke-width="1.5"/>`
+          ).join('');
+        }
+      }
+      topG.innerHTML = topHtml;
+
+      // Update Scoop Meter & Serve CTA
+      document.getElementById('scoopMeter').textContent = `${currentScoops.length} / 4 scoops`;
+      const serveBtn = document.getElementById('serveBtn');
+      serveBtn.classList.toggle('anim-pulse-cta', currentScoops.length > 0 && !isServing);
+    }
+
+    function nextCustomer(withSound = false) {
+      isServing = false;
+      document.getElementById('serveBanner').classList.add('hidden');
+      customerIdx = (customerIdx + 1) % CUSTOMERS.length;
+      const cust = CUSTOMERS[customerIdx];
+
+      // Pick 1 or 2 friendly scoops for the order
+      const numScoops = Math.random() < 0.45 ? 1 : 2;
+      const orderScoops = [];
+      for (let i = 0; i < numScoops; i++) {
+        const f = FLAVORS[Math.floor(Math.random() * FLAVORS.length)];
+        orderScoops.push(f.id);
+      }
+      const orderTop = Math.random() < 0.7 ? TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)].id : null;
+      currentOrder = { scoops: orderScoops, topping: orderTop };
+
+      const emojiEl = document.getElementById('customerEmoji');
+      emojiEl.textContent = cust.emoji;
+      document.getElementById('customerName').textContent = `${cust.name} wants:`;
+
+      const iconsEl = document.getElementById('customerOrderIcons');
+      const scoopBadges = orderScoops.map(fid => {
+        const f = FLAVORS.find(x => x.id === fid);
+        return `<span class="inline-flex items-center justify-center w-8 h-8 rounded-full border-2 text-lg shadow-sm" style="background:${f.color}; border-color:${f.rim};" title="${f.name}">${f.emoji}</span>`;
+      }).join('');
+      const topBadge = orderTop
+        ? `<span class="text-sm font-bold text-pink-400">+</span><span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-purple-100 border-2 border-purple-300 text-lg">${TOPPINGS.find(t => t.id === orderTop).emoji}</span>`
+        : '';
+      iconsEl.innerHTML = scoopBadges + topBadge;
+
+      if (withSound) playChime(2);
+    }
+
+    function tickleCustomer() {
+      playPop(620);
+      const el = document.getElementById('customerEmoji');
+      el.classList.remove('anim-wiggle');
+      void el.offsetWidth;
+      el.classList.add('anim-wiggle');
+      speakCheer('Hehe! Ice cream please!');
+    }
+
+    function serveIceCream() {
+      if (isServing) return;
+      if (currentScoops.length === 0) {
+        playPop(260);
+        speakCheer('Tap a yummy flavor first!');
+        return;
+      }
+
+      isServing = true;
+      const matched = currentOrder.scoops.every(f => currentScoops.includes(f));
+      const cust = CUSTOMERS[customerIdx];
+
+      playFanfare();
+      launchConfetti(['🍦', '⭐', '🎉', '💖', '🌈', cust.emoji]);
+      addStars(matched ? 3 : 2, 'badge-chef');
+
+      const banner = document.getElementById('serveBanner');
+      document.getElementById('serveBannerEmoji').textContent = matched ? '🌟🎉🌟' : '💖🍦💖';
+      document.getElementById('serveBannerText').textContent = matched
+        ? 'YUMMY!! Super Brave Chef!'
+        : 'DELICIOUS Special Ice Cream!';
+      banner.classList.remove('hidden');
+
+      speakCheer(matched ? 'Yummy! Good job, super chef!' : 'Yummy! I love your special ice cream!');
+
+      const el = document.getElementById('customerEmoji');
+      el.classList.add('anim-wiggle');
+
+      setTimeout(() => {
+        el.classList.remove('anim-wiggle');
+        currentScoops = [];
+        currentTopping = null;
+        updateToppingButtons();
+        nextCustomer(false);
+        renderIceCream();
+      }, 2200);
+    }
+
+    // =========================================================
+    // GAME 2: FISH, BUTTERFLY & ICE CREAM COLORING
+    // =========================================================
+    const COLORS = [
+      { id: 'red', hex: '#FF4D6D', label: 'Red' },
+      { id: 'orange', hex: '#FF9F1C', label: 'Orange' },
+      { id: 'yellow', hex: '#FFD60A', label: 'Yellow' },
+      { id: 'green', hex: '#52B788', label: 'Green' },
+      { id: 'sky', hex: '#4CC9F0', label: 'Sky' },
+      { id: 'blue', hex: '#4361EE', label: 'Blue' },
+      { id: 'purple', hex: '#9D4EDD', label: 'Purple' },
+      { id: 'pink', hex: '#FF85A1', label: 'Pink' },
+      { id: 'brown', hex: '#A47148', label: 'Brown' },
+      { id: 'white', hex: '#FFFFFF', label: 'White' },
+      { id: 'rainbow', hex: 'RAINBOW', label: 'Rainbow' }
+    ];
+
+    let activeColor = '#FF4D6D';
+    let rainbowStep = 0;
+    let currentDrawing = 'butterfly';
+    let paintCount = 0;
+
+    const DRAWINGS = {
+      house: `
+        <svg viewBox="0 0 360 280" class="w-full h-auto max-h-[300px]">
+          <!-- Tappable Sky -->
+          <rect class="paintable" x="6" y="6" width="348" height="226" rx="18" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+
+          <!-- Tappable Garden Grass -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5" stroke-linejoin="round"
+            d="M 6 220 Q 180 202 354 220 L 354 260 Q 354 274 340 274 L 20 274 Q 6 274 6 260 Z"/>
+
+          <!-- Big Fluffy Cloud 1 (Left) -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5" stroke-linejoin="round"
+            d="M 38 72 C 22 72, 20 48, 36 44 C 38 26, 66 20, 78 34 C 90 22, 114 28, 116 46 C 130 48, 128 72, 112 72 Z"/>
+
+          <!-- Big Fluffy Cloud 2 (Middle) -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5" stroke-linejoin="round"
+            d="M 156 58 C 142 58, 140 38, 154 34 C 158 18, 184 14, 196 26 C 208 16, 232 22, 232 38 C 244 40, 242 58, 228 58 Z"/>
+
+          <!-- Smiling Sun (Top Right) -->
+          <line x1="308" y1="16" x2="308" y2="25" stroke="#2D2A32" stroke-width="4" stroke-linecap="round"/>
+          <line x1="308" y1="81" x2="308" y2="90" stroke="#2D2A32" stroke-width="4" stroke-linecap="round"/>
+          <line x1="270" y1="53" x2="279" y2="53" stroke="#2D2A32" stroke-width="4" stroke-linecap="round"/>
+          <line x1="337" y1="53" x2="346" y2="53" stroke="#2D2A32" stroke-width="4" stroke-linecap="round"/>
+          <line x1="281" y1="26" x2="288" y2="33" stroke="#2D2A32" stroke-width="4" stroke-linecap="round"/>
+          <line x1="328" y1="73" x2="335" y2="80" stroke="#2D2A32" stroke-width="4" stroke-linecap="round"/>
+          <line x1="335" y1="26" x2="328" y2="33" stroke="#2D2A32" stroke-width="4" stroke-linecap="round"/>
+          <line x1="288" y1="73" x2="281" y2="80" stroke="#2D2A32" stroke-width="4" stroke-linecap="round"/>
+          <circle class="paintable" cx="308" cy="53" r="24" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+          <circle cx="300" cy="49" r="3" fill="#2D2A32" pointer-events="none"/>
+          <circle cx="316" cy="49" r="3" fill="#2D2A32" pointer-events="none"/>
+          <path d="M 301 58 Q 308 65 315 58" fill="none" stroke="#2D2A32" stroke-width="3" stroke-linecap="round" pointer-events="none"/>
+
+          <!-- Little Chimney & Smoke Puff -->
+          <circle class="paintable" cx="238" cy="76" r="10" fill="#FFFFFF" stroke="#2D2A32" stroke-width="3.8"/>
+          <rect class="paintable" x="214" y="88" width="24" height="44" rx="4" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+
+          <!-- Garden Path -->
+          <polygon class="paintable" points="162,240 198,240 212,274 148,274" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5" stroke-linejoin="round"/>
+
+          <!-- House Wall -->
+          <rect class="paintable" x="104" y="140" width="152" height="100" rx="6" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+
+          <!-- Big House Roof -->
+          <polygon class="paintable" points="86,144 180,76 274,144" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5" stroke-linejoin="round"/>
+          <!-- Roof Round Window -->
+          <circle class="paintable" cx="180" cy="118" r="13" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+
+          <!-- Front Door -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5" stroke-linejoin="round"
+            d="M 160 240 L 160 186 Q 180 174 200 186 L 200 240 Z"/>
+          <circle cx="191" cy="212" r="3.5" fill="#2D2A32" pointer-events="none"/>
+
+          <!-- Left Window -->
+          <rect class="paintable" x="118" y="164" width="32" height="32" rx="5" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+          <line x1="134" y1="164" x2="134" y2="196" stroke="#2D2A32" stroke-width="3" pointer-events="none"/>
+          <line x1="118" y1="180" x2="150" y2="180" stroke="#2D2A32" stroke-width="3" pointer-events="none"/>
+
+          <!-- Right Window -->
+          <rect class="paintable" x="210" y="164" width="32" height="32" rx="5" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+          <line x1="226" y1="164" x2="226" y2="196" stroke="#2D2A32" stroke-width="3" pointer-events="none"/>
+          <line x1="210" y1="180" x2="242" y2="180" stroke="#2D2A32" stroke-width="3" pointer-events="none"/>
+
+          <!-- Garden Tree (Left) -->
+          <rect class="paintable" x="45" y="184" width="18" height="58" rx="4" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5" stroke-linejoin="round"
+            d="M 32 190 C 16 186, 16 158, 32 152 C 30 132, 54 122, 68 134 C 84 126, 98 144, 90 160 C 102 174, 90 192, 74 190 Z"/>
+
+          <!-- Big Happy Flower (Right) -->
+          <line x1="306" y1="216" x2="306" y2="256" stroke="#2D2A32" stroke-width="4.5" stroke-linecap="round"/>
+          <circle class="paintable" cx="306" cy="186" r="12" fill="#FFFFFF" stroke="#2D2A32" stroke-width="3.8"/>
+          <circle class="paintable" cx="322" cy="198" r="12" fill="#FFFFFF" stroke="#2D2A32" stroke-width="3.8"/>
+          <circle class="paintable" cx="316" cy="216" r="12" fill="#FFFFFF" stroke="#2D2A32" stroke-width="3.8"/>
+          <circle class="paintable" cx="296" cy="216" r="12" fill="#FFFFFF" stroke="#2D2A32" stroke-width="3.8"/>
+          <circle class="paintable" cx="290" cy="198" r="12" fill="#FFFFFF" stroke="#2D2A32" stroke-width="3.8"/>
+          <circle class="paintable" cx="306" cy="202" r="12" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+        </svg>
+      `,
+      butterfly: `
+        <svg viewBox="0 0 360 280" class="w-full h-auto max-h-[300px]">
+          <!-- Left Upper Wing -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 176 132 C 135 52, 28 38, 32 108 C 35 152, 95 162, 168 152 Z"/>
+          <!-- Right Upper Wing -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 184 132 C 225 52, 332 38, 328 108 C 325 152, 265 162, 192 152 Z"/>
+          <!-- Left Lower Wing -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 172 154 C 110 158, 52 190, 74 234 C 94 268, 152 240, 174 185 Z"/>
+          <!-- Right Lower Wing -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 188 154 C 250 158, 308 190, 286 234 C 266 268, 208 240, 186 185 Z"/>
+
+          <!-- Big Wing Circles (super easy to tap!) -->
+          <circle class="paintable" cx="92" cy="104" r="24" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+          <circle class="paintable" cx="268" cy="104" r="24" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+          <circle class="paintable" cx="116" cy="206" r="18" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+          <circle class="paintable" cx="244" cy="206" r="18" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+
+          <!-- Body -->
+          <ellipse class="paintable" cx="180" cy="166" rx="18" ry="52" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5"/>
+          <!-- Head -->
+          <circle class="paintable" cx="180" cy="96" r="24" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5"/>
+          <!-- Cute Face -->
+          <circle cx="171" cy="92" r="3.5" fill="#2D2A32"/>
+          <circle cx="189" cy="92" r="3.5" fill="#2D2A32"/>
+          <path d="M 172 103 Q 180 111 188 103" fill="none" stroke="#2D2A32" stroke-width="3.5" stroke-linecap="round"/>
+
+          <!-- Antennae -->
+          <path d="M 170 74 Q 152 44 138 46" fill="none" stroke="#2D2A32" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M 190 74 Q 208 44 222 46" fill="none" stroke="#2D2A32" stroke-width="4.5" stroke-linecap="round"/>
+          <circle class="paintable" cx="136" cy="46" r="10" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+          <circle class="paintable" cx="224" cy="46" r="10" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+
+          <!-- Cute Corner Stars -->
+          <polygon class="paintable" points="42,226 47,238 60,240 50,249 53,262 42,255 31,262 34,249 24,240 37,238" fill="#FFFFFF" stroke="#2D2A32" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon class="paintable" points="318,226 323,238 336,240 326,249 329,262 318,255 307,262 310,249 300,240 313,238" fill="#FFFFFF" stroke="#2D2A32" stroke-width="3.5" stroke-linejoin="round"/>
+        </svg>
+      `,
+      fish: `
+        <svg viewBox="0 0 360 280" class="w-full h-auto max-h-[300px]">
+          <!-- Top Fin -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 132 82 C 155 34, 224 38, 240 94 Z"/>
+          <!-- Bottom Fin -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 148 198 C 165 246, 218 242, 226 196 Z"/>
+          <!-- Tail Top & Bottom -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 262 140 C 296 92, 336 74, 338 118 C 338 134, 312 144, 294 144 Z"/>
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 262 144 C 296 194, 336 210, 338 166 C 338 150, 312 144, 294 144 Z"/>
+
+          <!-- Fish Head Section -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 48 142 C 58 98, 100 76, 136 76 C 122 118, 122 166, 136 208 C 100 208, 58 186, 48 142 Z"/>
+          <!-- Stripe 1 -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 136 76 C 154 74, 172 76, 186 80 C 174 120, 174 164, 186 204 C 172 208, 154 210, 136 208 C 122 166, 122 118, 136 76 Z"/>
+          <!-- Stripe 2 -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 186 80 C 204 86, 220 94, 232 104 C 222 130, 222 154, 232 180 C 220 190, 204 198, 186 204 C 174 164, 174 120, 186 80 Z"/>
+          <!-- Back Body -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"
+            d="M 232 104 C 254 118, 266 132, 270 142 C 266 152, 254 166, 232 180 C 222 154, 222 130, 232 104 Z"/>
+
+          <!-- Side Fin -->
+          <path class="paintable" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5" stroke-linejoin="round"
+            d="M 146 144 C 166 126, 198 136, 192 158 C 186 176, 158 172, 146 144 Z"/>
+
+          <!-- Eye & Happy Smile -->
+          <circle cx="92" cy="126" r="13" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+          <circle cx="90" cy="126" r="6" fill="#2D2A32"/>
+          <circle cx="88" cy="123" r="2.2" fill="#FFFFFF"/>
+          <path d="M 56 152 Q 76 168 96 156" fill="none" stroke="#2D2A32" stroke-width="4.5" stroke-linecap="round"/>
+
+          <!-- Bubbles (tappable!) -->
+          <circle class="paintable" cx="44" cy="96" r="14" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+          <circle class="paintable" cx="68" cy="64" r="11" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+          <circle class="paintable" cx="44" cy="46" r="8" fill="#FFFFFF" stroke="#2D2A32" stroke-width="3.5"/>
+
+          <!-- Cute Starfish -->
+          <polygon class="paintable" points="64,218 70,234 87,236 74,247 78,264 64,255 50,264 54,247 41,236 58,234" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      `,
+      sundae: `
+        <svg viewBox="0 0 360 280" class="w-full h-auto max-h-[300px]">
+          <!-- Cone -->
+          <polygon class="paintable" points="122,166 238,166 180,268" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Cone Rim -->
+          <rect class="paintable" x="114" y="152" width="132" height="22" rx="11" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5"/>
+          <!-- Left Scoop -->
+          <circle class="paintable" cx="142" cy="126" r="36" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5"/>
+          <!-- Right Scoop -->
+          <circle class="paintable" cx="218" cy="126" r="36" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5"/>
+          <!-- Top Scoop -->
+          <circle class="paintable" cx="180" cy="84" r="40" fill="#FFFFFF" stroke="#2D2A32" stroke-width="5"/>
+          <!-- Cherry -->
+          <path d="M 180 44 Q 194 18 214 26" fill="none" stroke="#2D2A32" stroke-width="4.5" stroke-linecap="round"/>
+          <circle class="paintable" cx="180" cy="42" r="16" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4.5"/>
+
+          <!-- Cute Smiley on Top Scoop -->
+          <circle cx="168" cy="84" r="3.8" fill="#2D2A32"/>
+          <circle cx="192" cy="84" r="3.8" fill="#2D2A32"/>
+          <path d="M 171 95 Q 180 104 189 95" fill="none" stroke="#2D2A32" stroke-width="3.8" stroke-linecap="round"/>
+
+          <!-- Floating Hearts & Stars -->
+          <polygon class="paintable" points="66,92 72,107 88,109 76,120 79,136 66,128 53,136 56,120 44,109 60,107" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4" stroke-linejoin="round"/>
+          <polygon class="paintable" points="294,92 300,107 316,109 304,120 307,136 294,128 281,136 284,120 272,109 288,107" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4" stroke-linejoin="round"/>
+          <circle class="paintable" cx="84" cy="204" r="18" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+          <circle class="paintable" cx="276" cy="204" r="18" fill="#FFFFFF" stroke="#2D2A32" stroke-width="4"/>
+        </svg>
+      `
+    };
+
+    function buildColorPalette() {
+      const el = document.getElementById('colorPalette');
+      el.innerHTML = COLORS.map(c => {
+        const bg = c.hex === 'RAINBOW'
+          ? 'conic-gradient(#FF4D6D, #FF9F1C, #FFD60A, #52B788, #4CC9F0, #9D4EDD, #FF4D6D)'
+          : c.hex;
+        const icon = c.hex === 'RAINBOW' ? '🌈' : '';
+        return `
+          <button id="swatch-${c.id}" onclick="selectColor('${c.hex}', '${c.id}')"
+            class="kid-btn cursor-pointer w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-white shadow-md flex items-center justify-center text-xl"
+            style="background: ${bg}; box-shadow: 0 3px 8px rgba(0,0,0,0.18);"
+            title="${c.label}" aria-label="${c.label}">
+            ${icon}
+          </button>
+        `;
+      }).join('');
+      selectColor('#FF4D6D', 'red', false);
+    }
+
+    function selectColor(hex, id, withSound = true) {
+      activeColor = hex;
+      COLORS.forEach(c => {
+        const btn = document.getElementById('swatch-' + c.id);
+        if (btn) btn.classList.toggle('color-swatch-active', c.id === id);
+      });
+      if (withSound) playPop(520);
+    }
+
+    function selectDrawing(type, withSound = true) {
+      currentDrawing = type;
+      document.getElementById('drawingContainer').innerHTML = DRAWINGS[type];
+
+      ['house', 'butterfly', 'fish', 'sundae'].forEach(p => {
+        const btn = document.getElementById('pic-' + p);
+        const active = p === type;
+        btn.style.borderColor = active ? '#9D4EDD' : 'var(--border)';
+        btn.style.background = active ? '#F3E8FF' : 'var(--card)';
+        btn.style.color = active ? '#5F3DC4' : 'var(--foreground)';
+      });
+
+      const regions = document.querySelectorAll('#drawingContainer .paintable');
+      regions.forEach((region, idx) => {
+        region.addEventListener('click', (e) => {
+          let fillCol = activeColor;
+          if (fillCol === 'RAINBOW') {
+            const brights = ['#FF4D6D', '#FF9F1C', '#FFD60A', '#52B788', '#4CC9F0', '#9D4EDD', '#FF85A1'];
+            fillCol = brights[rainbowStep % brights.length];
+            rainbowStep++;
+          }
+          region.setAttribute('fill', fillCol);
+          paintCount++;
+          playChime(paintCount);
+
+          const board = document.getElementById('coloringBoard');
+          const rect = board.getBoundingClientRect();
+          spawnBurst(document.getElementById('drawingSparkles'), e.clientX - rect.left, e.clientY - rect.top, ['✨', '🎨', '⭐']);
+
+          if (paintCount % 6 === 0) {
+            addStars(1, 'badge-artist');
+          }
+        });
+      });
+
+      if (withSound) playPop(460);
+    }
+
+    function magicFillDrawing() {
+      const brights = ['#FF4D6D', '#FF9F1C', '#FFD60A', '#52B788', '#4CC9F0', '#9D4EDD', '#FF85A1'];
+      const regions = document.querySelectorAll('#drawingContainer .paintable');
+      regions.forEach((region, idx) => {
+        setTimeout(() => {
+          region.setAttribute('fill', brights[(idx + Math.floor(Math.random() * 3)) % brights.length]);
+          playChime(idx);
+        }, idx * 55);
+      });
+      setTimeout(() => {
+        addStars(2, 'badge-artist');
+        launchConfetti(['🎨', '🦋', '🐠', '🌈', '⭐']);
+        speakCheer('So colorful and pretty!');
+      }, regions.length * 55 + 100);
+    }
+
+    function clearDrawing() {
+      document.querySelectorAll('#drawingContainer .paintable').forEach(r => r.setAttribute('fill', '#FFFFFF'));
+      playPop(260);
+    }
+
+    function celebrateDrawing() {
+      playFanfare();
+      addStars(3, 'badge-artist');
+      launchConfetti(['🎨', '⭐', '💖', '🦋', '🐠', '👑']);
+      speakCheer('Wow! You are an amazing artist!');
+    }
+
+    // =========================================================
+    // GAME 3: BUTTERFLY GARDEN
+    // =========================================================
+    const BUTTERFLY_PALETTES = [
+      { wing1: '#FF5D8F', wing2: '#FFD166', body: '#590D22' },
+      { wing1: '#9D4EDD', wing2: '#4CC9F0', body: '#3C096C' },
+      { wing1: '#FF9F1C', wing2: '#FF4D6D', body: '#7F4F24' },
+      { wing1: '#2EC4B6', wing2: '#FFD60A', body: '#0B525B' },
+      { wing1: '#FF85A1', wing2: '#C77DFF', body: '#6A040F' },
+      { wing1: '#4CC9F0', wing2: '#80ED99', body: '#1D3557' }
+    ];
+
+    let butterflies = [];
+    let caughtTotal = 0;
+    let butterflyLoopId = null;
+
+    function makeButterflySvg(pal) {
+      return `
+        <svg viewBox="0 0 100 84" class="w-20 h-16 sm:w-24 sm:h-20 overflow-visible drop-shadow-md">
+          <g class="wing-flap">
+            <ellipse cx="28" cy="30" rx="22" ry="18" fill="${pal.wing1}" stroke="#FFFFFF" stroke-width="2.5"/>
+            <ellipse cx="72" cy="30" rx="22" ry="18" fill="${pal.wing1}" stroke="#FFFFFF" stroke-width="2.5"/>
+            <ellipse cx="32" cy="56" rx="16" ry="14" fill="${pal.wing2}" stroke="#FFFFFF" stroke-width="2.5"/>
+            <ellipse cx="68" cy="56" rx="16" ry="14" fill="${pal.wing2}" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="24" cy="28" r="6" fill="${pal.wing2}"/>
+            <circle cx="76" cy="28" r="6" fill="${pal.wing2}"/>
+          </g>
+          <ellipse cx="50" cy="44" rx="5.5" ry="20" fill="${pal.body}"/>
+          <circle cx="50" cy="22" r="6" fill="${pal.body}"/>
+          <path d="M 47 17 Q 40 6 34 8" fill="none" stroke="${pal.body}" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M 53 17 Q 60 6 66 8" fill="none" stroke="${pal.body}" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function spawnButterfly() {
+      const stage = document.getElementById('gardenStage');
+      const layer = document.getElementById('butterflyLayer');
+      const w = stage.clientWidth || 340;
+      const h = stage.clientHeight || 390;
+
+      const pal = BUTTERFLY_PALETTES[Math.floor(Math.random() * BUTTERFLY_PALETTES.length)];
+      const btn = document.createElement('button');
+      btn.className = 'absolute cursor-pointer bg-transparent border-0 p-1 focus:outline-none';
+      btn.innerHTML = makeButterflySvg(pal);
+      btn.setAttribute('aria-label', 'Tap butterfly');
+
+      const bf = {
+        el: btn,
+        x: 30 + Math.random() * Math.max(120, w - 120),
+        y: 30 + Math.random() * Math.max(120, h - 160),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.55),
+        vy: (Math.random() - 0.5) * 0.6,
+        phase: Math.random() * Math.PI * 2
+      };
+
+      btn.addEventListener('click', () => catchButterfly(bf));
+      layer.appendChild(btn);
+      butterflies.push(bf);
+    }
+
+    function catchButterfly(bf) {
+      const layer = document.getElementById('butterflyLayer');
+      spawnBurst(layer, bf.x + 36, bf.y + 28, ['✨', '💖', '⭐', '🌸']);
+      bf.el.remove();
+      butterflies = butterflies.filter(b => b !== bf);
+
+      caughtTotal++;
+      document.getElementById('caughtCount').textContent = caughtTotal;
+      playChime(caughtTotal);
+
+      // Update 5-dot rainbow meter
+      const progress = caughtTotal % 5 === 0 ? 5 : caughtTotal % 5;
+      const dots = document.getElementById('rainbowDots').children;
+      const dotColors = ['#FF4D6D', '#FF9F1C', '#FFD60A', '#52B788', '#9D4EDD'];
+      for (let i = 0; i < 5; i++) {
+        dots[i].style.background = i < progress ? dotColors[i] : '#FDE68A';
+      }
+
+      if (caughtTotal % 5 === 0) {
+        addStars(3, 'badge-butterfly');
+        playFanfare();
+        launchConfetti(['🦋', '🌈', '⭐', '🌸', '💖']);
+        speakCheer('Yay! A magic rainbow for you!');
+        const rb = document.getElementById('gardenRainbow');
+        rb.classList.remove('hidden', 'rainbow-arc');
+        void rb.offsetWidth;
+        rb.classList.add('rainbow-arc');
+        setTimeout(() => rb.classList.add('hidden'), 3200);
+      } else {
+        addStars(1, 'badge-butterfly');
+      }
+
+      setTimeout(() => spawnButterfly(), 420);
+    }
+
+    function tapSun(btn) {
+      playChime(5);
+      btn.classList.remove('anim-wiggle');
+      void btn.offsetWidth;
+      btn.classList.add('anim-wiggle');
+      speakCheer('Hello sunny day!');
+    }
+
+    function tapFlower(btn) {
+      playPop(560);
+      btn.classList.remove('anim-wiggle');
+      void btn.offsetWidth;
+      btn.classList.add('anim-wiggle');
+    }
+
+    function animateButterflies() {
+      const stage = document.getElementById('gardenStage');
+      const w = stage.clientWidth || 340;
+      const h = stage.clientHeight || 390;
+
+      butterflies.forEach(bf => {
+        bf.phase += 0.045;
+        bf.x += bf.vx;
+        bf.y += bf.vy + Math.sin(bf.phase) * 0.55;
+
+        if (bf.x < 8) { bf.x = 8; bf.vx = Math.abs(bf.vx); }
+        if (bf.x > w - 96) { bf.x = w - 96; bf.vx = -Math.abs(bf.vx); }
+        if (bf.y < 14) { bf.y = 14; bf.vy = Math.abs(bf.vy) + 0.15; }
+        if (bf.y > h - 130) { bf.y = h - 130; bf.vy = -Math.abs(bf.vy) - 0.15; }
+
+        const tilt = bf.vx > 0 ? 8 : -8;
+        bf.el.style.transform = `translate(${bf.x}px, ${bf.y}px) rotate(${tilt}deg)`;
+      });
+
+      if (activeGame === 'butterfly') {
+        butterflyLoopId = requestAnimationFrame(animateButterflies);
+      } else {
+        butterflyLoopId = null;
+      }
+    }
+
+    function ensureButterfliesRunning() {
+      if (butterflies.length === 0) {
+        for (let i = 0; i < 6; i++) spawnButterfly();
+      }
+      if (!butterflyLoopId) {
+        butterflyLoopId = requestAnimationFrame(animateButterflies);
+      }
+    }
+
+    // =========================================================
+    // INIT
+    // =========================================================
+    buildIceCreamControls();
+    nextCustomer(false);
+    renderIceCream();
+
+    buildColorPalette();
+    selectDrawing('house', false);
+
+    switchGame('coloring');
+  </script>
+</body>
+</html>
